@@ -1,4 +1,5 @@
 import { app, BrowserWindow } from 'electron'
+import { autoUpdater } from 'electron-updater'
 import { join } from 'node:path'
 import { initializeDatabase } from './database'
 import { registerParcelIpcHandlers } from './parcel-ipc'
@@ -27,12 +28,36 @@ function createWindow() {
   }
 }
 
+function configureAutoUpdates() {
+  if (!app.isPackaged) return
+
+  autoUpdater.autoDownload = true
+  autoUpdater.autoInstallOnAppQuit = true
+  autoUpdater.on('update-available', (info) => {
+    console.info(`Mise à jour ${info.version} disponible.`)
+  })
+  autoUpdater.on('update-downloaded', (info) => {
+    console.info(`Mise à jour ${info.version} téléchargée.`)
+  })
+  autoUpdater.on('error', (error) => {
+    console.error('Erreur lors de la mise à jour de l’application.', error)
+  })
+
+  void autoUpdater.checkForUpdatesAndNotify({
+    title: 'Mise à jour disponible',
+    body: 'La mise à jour sera installée lorsque vous fermerez l’application.',
+  }).catch((error: unknown) => {
+    console.error('Impossible de vérifier les mises à jour.', error)
+  })
+}
+
 app.whenReady().then(() => {
   initializeDatabase()
   registerParcelIpcHandlers()
   registerPlantIpcHandlers()
   registerPlantingsIpcHandlers()
   createWindow()
+  configureAutoUpdates()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
