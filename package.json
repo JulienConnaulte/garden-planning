@@ -1,6 +1,6 @@
 {
   "name": "garden-planning",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Application de planification du jardin de Titou",
   "license": "ISC",
@@ -34,6 +34,7 @@
       "drizzle/**/*"
     ],
     "win": {
+      "artifactName": "Planificateur-de-jardin-Setup-${version}.${ext}",
       "target": "nsis"
     },
     "nsis": {

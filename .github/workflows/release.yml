@@ -53,6 +53,19 @@ jobs:
             throw "Expected installer, blockmap, and latest.yml; found $($assets.Count) release assets."
           }
 
+          $installer = @($assets | Where-Object { $_ -match '\.exe$' })
+          if ($installer.Count -ne 1) {
+            throw "Expected one installer; found $($installer.Count)."
+          }
+          $installerName = Split-Path -Leaf $installer[0]
+          $metadata = Get-Content -Path 'release/latest.yml' -Raw
+          if (
+            $metadata -notmatch "(?m)^  - url: $([regex]::Escape($installerName))$" -or
+            $metadata -notmatch "(?m)^path: $([regex]::Escape($installerName))$"
+          ) {
+            throw "latest.yml does not point to the installer asset $installerName."
+          }
+
           $releasesJson = gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100"
           if ($LASTEXITCODE -ne 0) {
             throw 'Could not list existing GitHub releases.'
