@@ -1,10 +1,12 @@
 import { app, BrowserWindow } from 'electron'
-import { autoUpdater } from 'electron-updater'
+import electronUpdater from 'electron-updater'
 import { join } from 'node:path'
 import { initializeDatabase } from './database'
 import { registerParcelIpcHandlers } from './parcel-ipc'
 import { registerPlantIpcHandlers } from './plant-ipc'
 import { registerPlantingsIpcHandlers } from './plantings-ipc'
+
+const { autoUpdater } = electronUpdater
 
 function createWindow() {
   const window = new BrowserWindow({
