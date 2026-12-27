@@ -4,7 +4,7 @@ An Electron desktop app with a React + TypeScript UI, Vite-based development, an
 
 ## Requirements
 
-- Node.js 22.12 or newer
+- Node.js 22.22.2 or newer
 - npm
 - Python 3 and a C++ compiler if a native SQLite binary must be compiled locally (Visual Studio Build Tools with the C++ workload on Windows)
 
