@@ -14,6 +14,7 @@ function createWindow() {
     height: 760,
     minWidth: 760,
     minHeight: 560,
+    title: `Planificateur de jardin - v${app.getVersion()}`,
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
       contextIsolation: true,
