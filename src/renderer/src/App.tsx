@@ -1,11 +1,52 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { UpdaterStatus } from '../../shared/updater'
 import PlantsPage from './pages/PlantsPage'
 import PlanningPage from './pages/PlanningPage'
 
 type AppPage = 'planning' | 'plants'
 
+function getUpdaterStatusMessage(status: UpdaterStatus | null): string | null {
+  if (!status) return null
+
+  switch (status.state) {
+    case 'checking':
+      return 'Recherche de mises à jour…'
+    case 'up-to-date':
+      return `Application à jour (v${status.version})`
+    case 'available':
+      return `Mise à jour v${status.version} détectée, téléchargement…`
+    case 'downloading':
+      return `Téléchargement de v${status.version} : ${status.percent} %`
+    case 'downloaded':
+      return `Mise à jour v${status.version} prête, fermez l’application pour l’installer.`
+    case 'error':
+      return 'Vérification des mises à jour impossible.'
+  }
+}
+
 function App() {
   const [activePage, setActivePage] = useState<AppPage>('planning')
+  const [updaterStatus, setUpdaterStatus] = useState<UpdaterStatus | null>(null)
+
+  useEffect(() => {
+    let receivedStatusEvent = false
+    const unsubscribe = window.gardenApi.onUpdaterStatus((status) => {
+      receivedStatusEvent = true
+      setUpdaterStatus(status)
+    })
+
+    void window.gardenApi.getUpdaterStatus()
+      .then((status) => {
+        if (!receivedStatusEvent) setUpdaterStatus(status)
+      })
+      .catch((error: unknown) => {
+        console.error('Impossible de récupérer le statut des mises à jour.', error)
+      })
+
+    return unsubscribe
+  }, [])
+
+  const updaterStatusMessage = getUpdaterStatusMessage(updaterStatus)
 
   return (
     <div className={`app-layout ${activePage === 'planning' ? 'planning-layout' : ''}`}>
@@ -46,6 +87,16 @@ function App() {
       <div className="workspace">
         <header className="topbar">
           <span>Planificateur de jardin</span>
+          {updaterStatusMessage && (
+            <div
+              className={`update-status update-status-${updaterStatus?.state ?? 'idle'}`}
+              role="status"
+              aria-live="polite"
+            >
+              <span className="update-status-dot" aria-hidden="true" />
+              <span className="update-status-label">{updaterStatusMessage}</span>
+            </div>
+          )}
         </header>
 
         {activePage === 'plants' ? (

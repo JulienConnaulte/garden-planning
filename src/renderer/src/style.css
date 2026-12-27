@@ -161,6 +161,52 @@ button {
   font-weight: 600;
 }
 
+.update-status {
+  display: flex;
+  min-width: 0;
+  max-width: 60%;
+  align-items: center;
+  gap: 8px;
+  color: #738077;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.update-status-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #91a18f;
+}
+
+.update-status-up-to-date .update-status-dot,
+.update-status-downloaded .update-status-dot {
+  background: #6b9b50;
+  box-shadow: 0 0 0 3px #e8f0e2;
+}
+
+.update-status-available .update-status-dot,
+.update-status-downloading .update-status-dot {
+  background: #d29a3a;
+  box-shadow: 0 0 0 3px #f8eedb;
+}
+
+.update-status-error {
+  color: #a44c3f;
+}
+
+.update-status-error .update-status-dot {
+  background: #b95d4d;
+  box-shadow: 0 0 0 3px #f6e5e1;
+}
+
+.update-status-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .local-badge {
   display: flex;
   align-items: center;

@@ -1,10 +1,20 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import type { IpcRendererEvent } from 'electron'
 import type { Parcel } from '../main/parcel-ipc'
 import type { Plant } from '../main/plant-ipc'
 import type { NewPlant } from '../shared/plants'
 import type { NewPlanting, Planting } from '../shared/plantings'
+import type { UpdaterStatus } from '../shared/updater'
 
 const gardenApi = {
+  getUpdaterStatus: (): Promise<UpdaterStatus | null> =>
+    ipcRenderer.invoke('updater:get-status'),
+  onUpdaterStatus: (listener: (status: UpdaterStatus) => void): (() => void) => {
+    const handler = (_event: IpcRendererEvent, status: UpdaterStatus) => listener(status)
+    ipcRenderer.on('updater:status', handler)
+
+    return () => ipcRenderer.removeListener('updater:status', handler)
+  },
   listParcels: (): Promise<Parcel[]> => ipcRenderer.invoke('parcels:list'),
   listPlants: (): Promise<Plant[]> => ipcRenderer.invoke('plants:list'),
   createPlant: (plant: NewPlant): Promise<Plant> =>
