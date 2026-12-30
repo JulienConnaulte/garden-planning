@@ -1,5 +1,6 @@
 import { and, eq } from 'drizzle-orm'
 import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
+import { getSeedParcelMapPosition } from '../../shared/garden-layout'
 import * as schema from './schema'
 import { parcels, plantings } from './schema'
 
@@ -25,7 +26,13 @@ const parcelSeeds = [
     name: 'Jardin des simples',
     description: null,
   },
-]
+].map((parcel) => {
+  const position = getSeedParcelMapPosition(parcel.group, parcel.name)
+  if (!position) {
+    throw new Error(`Position introuvable pour la planche ${parcel.group} · ${parcel.name}.`)
+  }
+  return { ...parcel, ...position }
+})
 
 export function seedDatabase(db: GardenDatabase) {
   db.transaction((transaction) => {

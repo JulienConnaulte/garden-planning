@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Parcel } from '../../../main/parcel-ipc'
 import type { Plant } from '../../../main/plant-ipc'
+import type { Parcel } from '../../../shared/parcels'
 import type { Planting } from '../../../shared/plantings'
 import {
   getCurrentWeekStart,

@@ -14,6 +14,10 @@ export const parcels = sqliteTable(
     group: text('group_name').notNull(),
     name: text('name').notNull(),
     description: text('description'),
+    mapX: integer('map_x').notNull().default(0),
+    mapY: integer('map_y').notNull().default(0),
+    mapWidth: integer('map_width').notNull().default(0),
+    mapHeight: integer('map_height').notNull().default(0),
   },
   (table) => [uniqueIndex('parcels_group_name_unique').on(table.group, table.name)],
 )

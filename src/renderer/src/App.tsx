@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { UpdaterStatus } from '../../shared/updater'
+import ParcelMapPage from './pages/ParcelMapPage'
 import PlantsPage from './pages/PlantsPage'
 import PlanningPage from './pages/PlanningPage'
 
-type AppPage = 'planning' | 'plants'
+type AppPage = 'planning' | 'plants' | 'parcels'
 
 function getUpdaterStatusMessage(status: UpdaterStatus | null): string | null {
   if (!status) return null
@@ -49,7 +50,15 @@ function App() {
   const updaterStatusMessage = getUpdaterStatusMessage(updaterStatus)
 
   return (
-    <div className={`app-layout ${activePage === 'planning' ? 'planning-layout' : ''}`}>
+    <div
+      className={`app-layout ${
+        activePage === 'planning'
+          ? 'planning-layout'
+          : activePage === 'parcels'
+            ? 'garden-map-layout'
+            : ''
+      }`}
+    >
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">J</span>
@@ -76,6 +85,14 @@ function App() {
           >
             Plantes
           </button>
+          <button
+            className={`nav-item ${activePage === 'parcels' ? 'active' : ''}`}
+            type="button"
+            aria-current={activePage === 'parcels' ? 'page' : undefined}
+            onClick={() => setActivePage('parcels')}
+          >
+            Plan du jardin
+          </button>
         </nav>
 
         <div className="sidebar-footer">
@@ -101,6 +118,8 @@ function App() {
 
         {activePage === 'plants' ? (
           <PlantsPage />
+        ) : activePage === 'parcels' ? (
+          <ParcelMapPage />
         ) : (
           <PlanningPage />
         )}

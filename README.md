@@ -29,6 +29,8 @@ npm run db:generate
 
 The app applies generated migrations on startup. Keep database and IPC code in the Electron main process; expose only specific operations through `src/preload/index.ts`.
 
+The garden map stores each parcel's schematic position in the local database. A parcel with existing plantings cannot be deleted until those plantings are moved or removed.
+
 ## Windows releases
 
 `npm run package:win` builds an NSIS installer in `release/`. To publish an update, increment the version in `package.json`, push the commit, and push a matching `v<version>` tag. The release workflow uploads the installer, `latest.yml`, and the blockmap to one GitHub Release. Installed apps check for updates at startup and install downloaded updates when closed.

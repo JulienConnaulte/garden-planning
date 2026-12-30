@@ -38,6 +38,13 @@ button {
   grid-template-rows: minmax(0, 1fr);
 }
 
+.app-layout.garden-map-layout {
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
+}
+
 .sidebar {
   position: sticky;
   top: 0;
@@ -141,6 +148,12 @@ button {
 }
 
 .planning-layout .workspace {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.garden-map-layout .workspace {
   height: 100%;
   min-height: 0;
   overflow: hidden;
@@ -273,6 +286,245 @@ h1 {
   grid-template-columns: minmax(240px, 0.8fr) minmax(280px, 1.2fr);
   gap: 28px;
   padding-top: 30px;
+}
+
+.parcel-map-page {
+  max-width: 1500px;
+  padding-top: 18px;
+  padding-bottom: 24px;
+}
+
+.garden-map-layout .parcel-map-page {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.parcel-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 14px;
+  color: #738077;
+  font-size: 12px;
+}
+
+.parcel-map-toolbar .primary-button {
+  width: auto;
+  margin: 0;
+}
+
+.parcel-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(240px, 0.7fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.garden-map-layout .parcel-map-layout {
+  min-height: 0;
+  flex: 1;
+  align-items: stretch;
+}
+
+.parcel-map-panel,
+.parcel-editor-panel {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e1e7dc;
+  border-radius: 12px;
+  background: #fbfcf8;
+}
+
+.parcel-map-panel {
+  padding: 12px;
+}
+
+.garden-map-layout .parcel-map-panel {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.parcel-map-scroll {
+  max-height: calc(100vh - 165px);
+  overflow: auto;
+  scrollbar-color: #bdcbb5 #edf1e9;
+  scrollbar-width: thin;
+}
+
+.garden-map-layout .parcel-map-scroll {
+  min-height: 0;
+  max-height: none;
+  flex: 1;
+}
+
+.garden-map-layout .parcel-editor-panel {
+  max-height: 100%;
+  overflow: auto;
+}
+
+.garden-map {
+  display: block;
+  width: 100%;
+  min-width: 540px;
+  height: auto;
+}
+
+.garden-map-background {
+  fill: #f0f4eb;
+}
+
+.garden-map-zone {
+  fill: #e6eddf;
+  stroke: #9eaf93;
+  stroke-width: 2;
+}
+
+.garden-map-zone-label,
+.garden-map-extension-label {
+  fill: #426039;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.garden-map-zone-label.outside,
+.garden-map-extension-label {
+  text-anchor: start;
+}
+
+.garden-map-extension-rule {
+  stroke: #a9b79f;
+  stroke-dasharray: 6 5;
+  stroke-width: 1.5;
+}
+
+.garden-map-parcel {
+  cursor: pointer;
+}
+
+.garden-map-parcel rect {
+  fill: #fffefa;
+  stroke: #526b4c;
+  stroke-width: 2;
+  transition: fill 120ms ease, stroke 120ms ease;
+}
+
+.garden-map-parcel:hover rect {
+  fill: #f0f6e8;
+  stroke: #35562d;
+}
+
+.garden-map-parcel.selected rect,
+.garden-map-parcel.selected:hover rect {
+  fill: #d7e8c9;
+  stroke: #35562d;
+  stroke-width: 3;
+}
+
+.garden-map-parcel:focus-visible {
+  outline: none;
+}
+
+.garden-map-parcel:focus-visible rect {
+  stroke: #243f20;
+  stroke-width: 4;
+}
+
+.garden-map-parcel text {
+  fill: #334439;
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: 600;
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.parcel-editor-panel {
+  min-height: 280px;
+}
+
+.parcel-editor-panel h2 {
+  margin-bottom: 18px;
+}
+
+.parcel-editor-form label {
+  display: block;
+  margin-bottom: 15px;
+  color: #415347;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.parcel-editor-form input,
+.parcel-editor-form select,
+.parcel-editor-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 10px 11px;
+  border: 1px solid #dce4d6;
+  border-radius: 8px;
+  outline: none;
+  color: #23332a;
+  background: #fff;
+  font: inherit;
+}
+
+.parcel-editor-form textarea {
+  resize: vertical;
+}
+
+.parcel-editor-form input:focus,
+.parcel-editor-form select:focus,
+.parcel-editor-form textarea:focus {
+  border-color: #7d9c6a;
+  box-shadow: 0 0 0 3px #e5eddf;
+}
+
+.parcel-editor-hint,
+.parcel-editor-empty p,
+.parcel-details > p:not(.eyebrow) {
+  color: #738077;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.parcel-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.parcel-editor-actions .primary-button {
+  width: auto;
+  margin: 0;
+}
+
+.parcel-delete-button {
+  padding: 10px 13px;
+  border: 1px solid #e5c4bf;
+  border-radius: 8px;
+  color: #963c33;
+  background: #fff3f1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.parcel-delete-button:hover:not(:disabled) {
+  background: #f9e3df;
+}
+
+.parcel-delete-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 
 .plant-form,
@@ -1157,6 +1409,14 @@ h2 {
 
   .content-grid {
     grid-template-columns: 1fr;
+  }
+
+  .parcel-map-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .garden-map-layout .parcel-map-layout {
+    grid-template-columns: minmax(0, 2.2fr) minmax(220px, 0.7fr);
   }
 
   .planning-controls {
