@@ -877,14 +877,28 @@ h2 {
   left: 0;
   display: flex;
   align-items: center;
+  width: 100%;
   padding: 0 14px 0 34px;
   overflow: hidden;
+  border: 0;
   border-bottom: 1px solid #edf0e9;
   color: #526457;
   background: #fbfcf8;
+  cursor: pointer;
   font-size: 11px;
   text-overflow: ellipsis;
+  text-align: left;
   white-space: nowrap;
+}
+
+.timeline-row-label:hover {
+  background: #f1f5ed;
+}
+
+.timeline-row-label:focus-visible {
+  z-index: 2;
+  outline: 2px solid #496d3d;
+  outline-offset: -2px;
 }
 
 .timeline-track {

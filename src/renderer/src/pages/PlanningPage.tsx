@@ -116,6 +116,8 @@ function PlanningPage() {
     fertilization: { fumier: false, broyat: false, autre: false, autreDetails: '' },
   })
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const parcelFilterRef = useRef<HTMLDetailsElement>(null)
+  const timelineScrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -154,6 +156,20 @@ function PlanningPage() {
       dialog.showModal()
     }
   }, [isPlantingDialogOpen])
+
+  useEffect(() => {
+    function closeParcelFilterOnOutsidePointerDown(event: PointerEvent) {
+      const filter = parcelFilterRef.current
+      if (filter?.open && event.target instanceof Node && !filter.contains(event.target)) {
+        filter.open = false
+      }
+    }
+
+    document.addEventListener('pointerdown', closeParcelFilterOnOutsidePointerDown)
+    return () => {
+      document.removeEventListener('pointerdown', closeParcelFilterOnOutsidePointerDown)
+    }
+  }, [])
 
   const groupNames = useMemo(
     () => Array.from(new Set(parcels.map((parcel) => parcel.group))),
@@ -270,6 +286,33 @@ function PlanningPage() {
       if (next.has(parcelId)) next.delete(parcelId)
       else next.add(parcelId)
       return next.size === parcels.length ? null : next
+    })
+  }
+
+  function scrollToNextPlanting(plantingIds: number[]) {
+    const timeline = timelineScrollRef.current
+    if (!timeline) return
+
+    const plantingButtons = Array.from(
+      timeline.querySelectorAll<HTMLButtonElement>('.planting-bar'),
+    )
+      .filter((button) => plantingIds.includes(Number(button.dataset.plantingId)))
+      .sort((a, b) => (a.dataset.weekStart ?? '').localeCompare(b.dataset.weekStart ?? ''))
+    const timelineBounds = timeline.getBoundingClientRect()
+    const visibleRight = timelineBounds.left + timeline.clientLeft + timeline.clientWidth
+    const nextPlanting = plantingButtons.find(
+      (button) => button.getBoundingClientRect().left >= visibleRight,
+    ) ?? plantingButtons[0]
+
+    if (!nextPlanting) return
+
+    const plantingLeft = timeline.scrollLeft
+      + nextPlanting.getBoundingClientRect().left
+      - timelineBounds.left
+      - timeline.clientLeft
+    timeline.scrollTo({
+      left: Math.max(0, plantingLeft - labelColumnWidth - 12),
+      behavior: 'smooth',
     })
   }
 
@@ -474,7 +517,7 @@ function PlanningPage() {
             })}
           </div>
 
-          <details className="parcel-filter">
+          <details className="parcel-filter" ref={parcelFilterRef}>
             <summary>
               Planches <span>{visibleParcels.length} / {groupFilteredParcels.length}</span>
             </summary>
@@ -533,6 +576,7 @@ function PlanningPage() {
 
       <div
         className="timeline-scroll"
+        ref={timelineScrollRef}
         role="region"
         aria-label="Planning hebdomadaire des planches"
       >
@@ -603,9 +647,17 @@ function PlanningPage() {
                           key={`${plant.id}-${rowPlantings[0].planting.id}`}
                           style={{ gridTemplateColumns: `${labelColumnWidth}px ${weeks.length * weekColumnWidth}px` }}
                         >
-                          <div className="timeline-row-label">
+                          <button
+                            className="timeline-row-label"
+                            type="button"
+                            title={`Afficher la prochaine plantation de ${plantingLabel} sur cette ligne`}
+                            aria-label={`Afficher la prochaine plantation de ${plantingLabel} sur cette ligne`}
+                            onClick={() =>
+                              scrollToNextPlanting(rowPlantings.map(({ planting }) => planting.id))
+                            }
+                          >
                             <span>{plantingLabel}</span>
-                          </div>
+                          </button>
                           <div className="timeline-track">
                             {rowPlantings.map(({ planting }) => {
                               const span = getWeekSpan(weeks, planting.weekStart, planting.weekEnd)
@@ -616,6 +668,8 @@ function PlanningPage() {
                                   key={planting.id}
                                   type="button"
                                   aria-haspopup="dialog"
+                                  data-planting-id={planting.id}
+                                  data-week-start={planting.weekStart}
                                   style={{
                                     left: span.startIndex * weekColumnWidth + 3,
                                     width: span.length * weekColumnWidth - 6,
